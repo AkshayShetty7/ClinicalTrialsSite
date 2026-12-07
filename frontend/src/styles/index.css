@@ -1,0 +1,116 @@
+/* Self-hosted Inter variable font (SIL OFL, see /fonts/Inter-OFL.txt).
+   One file per unicode subset; the browser only downloads latin-ext when a
+   page actually contains those characters. The wght axis covers 400-800. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Metric-matched fallback so the swap from system font to Inter barely shifts layout. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107.12%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --primary: #4342d1;
+  --primary-dark: #021848;
+  --primary-light: #eef2ff;
+
+  --success: #16a34a;
+  --success-light: #ecfdf5;
+
+  --warning: #f59e0b; /* icons / backgrounds only */
+  --warning-text: #b45309; /* text on white: 5.0:1, on --warning-light: 4.8:1 (WCAG AA). Use for ALL warning text */
+  --warning-light: #fffbeb;
+
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+
+  --info: #2563eb;
+
+  --background: #f8fafc;
+  --card: #ffffff;
+  --border: #e5e7eb;
+
+  --text-primary: #111827;
+  --text-secondary: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+/* Neutral chart / map tokens so no component needs a hard-coded hex (UI-045) */
+:root {
+  --neutral-300: #cbd5e1;
+  --neutral-400: #94a3b8;
+  --danger-dark: #7f1d1d;
+
+  /* Helper tokens that replace the last hard-coded colours in the CSS. */
+  --accent-2: #22d3ee; /* second stop of the top-bar stripe */
+  --ai-violet: #7c3aed; /* AI progress orb / bars */
+  --ai-blue: #2563eb;
+  --violet-light: #ede9fe;
+  --violet-text: #6d4ae0;
+  --info-light: #e0f2fe;
+  --signal-housing: #021848; /* Go / No-Go traffic light housing */
+  --signal-off: #334155;
+  --switch-knob: #ffffff;
+  --report-paper: #ffffff; /* shared-report iframe: a printed document, always white */
+  /* Login hero panel: fixed brand colours. */
+  --brand-navy: #021848;
+  --brand-indigo: #4342d1;
+  --on-brand: #ffffff; /* text / tiles on the brand hero */
+  --on-brand-soft: #e0e7ff;
+  --on-brand-accent: #a5b4fc;
+
+  /* Map tokens: used by the site-map legend, pins and the base-map notice
+     so no map code needs a hard-coded colour (UI-045). */
+  --map-cluster-small: rgba(110, 204, 57, 0.85);
+  --map-cluster-small-ring: #cfe6bb;
+  --map-cluster-medium: rgba(240, 194, 12, 0.85);
+  --map-cluster-medium-ring: #f0dca0;
+  --map-pin-shadow: rgba(0, 0, 0, 0.45);
+  --map-notice-shadow: rgba(2, 24, 72, 0.12);
+}

@@ -1,0 +1,255 @@
+/* =====================================================================
+   CDP-styled pieces that also appear on always-loaded screens: the landing
+   hero cards, the CDP parameters banner and a few shared .cdp-* primitives
+   (tags, tables, icon buttons, muted text), plus the Data Hub's .hub-link
+   button that the Ranking panel reuses.
+   Split out of cdp.css / ingestion.css so the CDP and Data Hub styles can
+   load with their own lazy screens. Imported by App.tsx right after
+   App.css, which keeps the original cascade order.
+   ===================================================================== */
+
+/* ---------- Landing hero cards ---------- */
+.landing-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+}
+.landing-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.1vh, 10px);
+  min-width: 0;
+  cursor: pointer;
+}
+/* Shared shell + hover for EVERY homepage card (Start Analysis, Clinical
+   Development Plan, NCT search, Rare Disease lookup) so they read as one
+   component family: same background, border, radius, shadow, padding,
+   hover lift/zoom and transition timing. */
+.landing-action-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(18px, 2.8vh, 28px) clamp(20px, 1.8vw, 28px);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  will-change: transform;
+}
+.landing-action-card:hover,
+.landing-action-card:focus-within {
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: var(--shadow);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.landing-hero-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.landing-hero-icon {
+  width: clamp(38px, 5.2vh, 48px);
+  height: clamp(38px, 5.2vh, 48px);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: clamp(20px, 2.8vh, 26px);
+  background: var(--accent-soft);
+  flex-shrink: 0;
+}
+.landing-hero-title,
+.landing-panel-title {
+  font-size: clamp(19px, 1.6vw, 23px);
+  font-weight: 800;
+  color: var(--accent-dark);
+  line-height: 1.2;
+}
+.landing-hero-desc {
+  font-size: 15px;
+  color: var(--sub);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(15px * 1.5 * 3);
+}
+
+.landing-hero-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 5px 4px;
+  flex: 1;
+}
+.landing-hero-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.landing-hero-step > span {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.landing-hero-step:not(:last-child)::after {
+  content: "›";
+  color: var(--accent);
+  font-weight: 800;
+}
+.landing-hero-step--home > span {
+  color: var(--sub);
+}
+.landing-hero-btn {
+  width: 100%;
+  justify-content: center;
+  padding: clamp(12px, 1.8vh, 16px) 22px;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.cdp-nav-item .workflow-nav-index {
+  font-size: 13px;
+}
+.cdp-muted {
+  color: var(--sub);
+  font-size: 12.5px;
+}
+.cdp-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.cdp-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sub);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+}
+.cdp-tag--accent {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.cdp-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sub);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cdp-icon-btn:hover {
+  color: var(--high);
+  border-color: var(--high);
+}
+.cdp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.cdp-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--sub);
+  background: var(--bg);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.cdp-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+/* ---------- Params banner ---------- */
+.cdp-params-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 16px clamp(18px, 3vw, 36px) 0;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: linear-gradient(120deg, var(--accent-soft), var(--card) 70%);
+  box-shadow: var(--shadow-sm);
+}
+.cdp-params-banner-main {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.cdp-params-banner-icon {
+  font-size: 22px;
+}
+.cdp-params-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) {
+  .landing-hero-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .landing-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-action-card,
+  .landing-action-card:hover {
+    transition: none;
+    transform: none;
+  }
+  .landing-hero-card {
+    transition: none;
+  }
+}
+
+/* Size control for the four homepage boxes */
+.landing-action-card {
+  min-height: 200px;   /* height of each box; raise or lower to taste */
+}
+.landing-hero-card {
+  min-height: 200px;   /* the two top boxes (Site Selection, CDP) */
+}
+
+.hub-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.hub-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.hub-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hub-link--muted {
+  color: var(--sub);
+  font-weight: 500;
+}

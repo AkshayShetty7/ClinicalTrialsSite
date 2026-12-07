@@ -1,0 +1,1875 @@
+/* =====================================================================
+   Clinical Development Plan (CDP) module + AI Copilot.
+   Uses only the existing design tokens from index.css / App.css
+   (--accent, --line, --card, --bg, --sub, --ink, --low/--med/--high, …)
+   so the CDP module inherits the current brand and theme.
+
+   Loaded with the CDP screens' lazy chunk (imported by CdpWorkspace.tsx and
+   SharedReportView.tsx), not on first paint. Styles the landing page and
+   other always-loaded screens need live in shared-ui.css; primitives the
+   Data Hub also uses live in cdp-ui.css.
+   ===================================================================== */
+
+/* ---------- Moved from App.css: only rendered by the CDP screens ---------- */
+.tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+.pipeline-card-head .tag {
+  margin-bottom: 0;
+}
+.workflow-nav-item--predict .workflow-nav-index {
+  background: var(--accent);
+  color: var(--card);
+  font-size: 14px;
+}
+.workflow-nav-item--predict:hover:not(:disabled) .workflow-nav-index {
+  background: var(--accent-hover);
+}
+
+/* ---------- CDP workspace shell ---------- */
+.cdp-workflow-nav .workflow-nav-list {
+  overflow-x: auto;
+}
+.cdp-card {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+.cdp-card-head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.cdp-card-head h2 {
+  margin: 2px 0;
+}
+.cdp-scroll-body {
+  margin-top: 14px;
+}
+
+/* ---------- Generic layout ---------- */
+.cdp-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 8px;
+  animation: workflow-page-fade-in 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Step changes are instant for users who ask for less motion. */
+  .cdp-screen {
+    animation: none;
+  }
+}
+.cdp-screen-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cdp-toolbar-actions,
+.cdp-toolbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cdp-footnote {
+  font-size: 11.5px;
+  font-style: italic;
+}
+.cdp-grid {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.cdp-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cdp-grid--map {
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+}
+.cdp-grid--milestones {
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr);
+}
+
+.cdp-span-2 {
+  grid-column: span 2;
+}
+/* Fixed-height cards with internal scrolling */
+.cdp-fixed-card {
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+.cdp-fixed-card > :not(.cdp-section-head) {
+  min-height: 0;
+}
+.cdp-fixed-card .cdp-list-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cdp-fixed-card .cdp-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.cdp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+}
+.cdp-form-grid .field-block {
+  margin-bottom: 14px;
+}
+.cdp-section .field-block {
+  margin-bottom: 14px;
+}
+.cdp-textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--card);
+}
+.cdp-textarea:focus {
+  border-color: var(--accent);
+}
+.cdp-textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Completeness ring ---------- */
+.cdp-completeness {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cdp-completeness-ring {
+  --pct: 0%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  background:
+    radial-gradient(closest-side, var(--card) 76%, transparent 78%),
+    conic-gradient(var(--accent) var(--pct), var(--line) 0);
+}
+
+/* ---------- TPP cards ---------- */
+.cdp-tpp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cdp-tpp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  min-height: 118px;
+}
+.cdp-tpp-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--accent-dark);
+}
+.cdp-tpp-icon {
+  font-size: 15px;
+}
+.cdp-tpp-card .cdp-textarea {
+  background: var(--card);
+  flex: 1;
+}
+
+/* ---------- Pills, chips, tags ---------- */
+.cdp-objective-pills .phase-pill {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.cdp-chip-btn {
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.cdp-chip-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cdp-geo-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cdp-link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+.cdp-link-btn:hover {
+  text-decoration: underline;
+}
+.cdp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sub);
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+/* ---------- AI generation ---------- */
+.cdp-mode-toggle {
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.cdp-paste-area {
+  min-height: 220px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.cdp-privacy-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+
+.cdp-extract-result {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--low-bg);
+}
+.cdp-extract-result-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+/* ---------- Evidence ---------- */
+.cdp-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.cdp-evidence-card {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 130px;
+  background: var(--card);
+}
+.cdp-evidence-card--available {
+  border-top-color: var(--low);
+}
+.cdp-evidence-card--limited {
+  border-top-color: var(--med);
+}
+.cdp-evidence-card--missing {
+  border-top-color: var(--high);
+}
+.cdp-evidence-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.cdp-evidence-label {
+  font-weight: 800;
+  font-size: 13px;
+}
+.cdp-evidence-rationale {
+  font-size: 12px;
+  color: var(--sub);
+}
+.cdp-gap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.cdp-gap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--card);
+  min-height: 170px;
+}
+.cdp-gap-card--high {
+  border-left-color: var(--high);
+  background: linear-gradient(90deg, var(--high-bg), var(--card) 40%);
+}
+.cdp-gap-card--medium {
+  border-left-color: var(--med);
+  background: linear-gradient(90deg, var(--med-bg), var(--card) 40%);
+}
+.cdp-gap-card--low {
+  border-left-color: var(--low);
+}
+.cdp-gap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.cdp-gap-category {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sub);
+}
+.cdp-gap-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+.cdp-gap-detail {
+  font-size: 12.5px;
+  color: var(--sub);
+  flex: 1;
+}
+.cdp-gap-reco {
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+.cdp-gap-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Country strategy ---------- */
+.cdp-map-section {
+  display: flex;
+  flex-direction: column;
+}
+.cdp-country-map {
+  height: 320px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  z-index: 0;
+}
+.cdp-strategy-narrative {
+  margin-top: 10px;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+.cdp-weight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cdp-weight-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 36px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.cdp-weight-label {
+  font-weight: 600;
+}
+.cdp-weight-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.cdp-weight-track span {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  background: var(--accent);
+}
+.cdp-weight-value {
+  text-align: right;
+  font-weight: 800;
+}
+.cdp-country-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.cdp-country-card {
+  display: flex;
+  flex-direction: column;
+  height: 470px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.cdp-country-card:hover,
+.cdp-country-card--focused {
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+.cdp-country-card--selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.cdp-country-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.cdp-country-id {
+  flex: 1;
+  min-width: 0;
+}
+.cdp-country-name {
+  font-weight: 800;
+  font-size: 15px;
+}
+.cdp-country-score {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent-dark);
+}
+.cdp-country-score span {
+  font-size: 11px;
+  color: var(--sub);
+  font-weight: 600;
+}
+.cdp-country-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 14px;
+}
+.cdp-country-rationale {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.cdp-country-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.cdp-plan-toggle {
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+.cdp-row-selected td {
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+}
+.cdp-cell-score {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Enrollment ---------- */
+.cdp-verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.cdp-verdict--good {
+  background: var(--low-bg);
+  border-color: color-mix(in srgb, var(--low) 30%, var(--card));
+}
+.cdp-verdict--bad {
+  background: var(--high-bg);
+  border-color: color-mix(in srgb, var(--high) 30%, var(--card));
+}
+.cdp-verdict-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--card);
+  background: var(--low);
+  flex-shrink: 0;
+}
+.cdp-verdict--bad .cdp-verdict-icon {
+  background: var(--high);
+}
+.cdp-verdict-prob {
+  margin-left: auto;
+  font-size: 24px;
+  font-weight: 800;
+  text-align: right;
+  line-height: 1;
+}
+.cdp-verdict-prob span {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--sub);
+  text-transform: uppercase;
+}
+.cdp-alloc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.cdp-alloc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.cdp-alloc-arrow {
+  color: var(--accent);
+  font-weight: 800;
+}
+.cdp-inline-num {
+  width: 76px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font: inherit;
+  font-weight: 800;
+  text-align: right;
+}
+.cdp-inline-num--sm {
+  width: 56px;
+  margin-left: 6px;
+}
+.cdp-capacity-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.cdp-capacity-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+.cdp-alloc-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--sub);
+  margin-top: 4px;
+}
+.cdp-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--sub);
+  margin: 6px 0 12px;
+}
+.cdp-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.cdp-legend .cdp-legend-dash {
+  background: repeating-linear-gradient(90deg, var(--neutral-400) 0 4px, transparent 4px 7px);
+}
+.cdp-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cdp-bar-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 60px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.cdp-bar-label {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cdp-bar-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.cdp-bar-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--ai-violet));
+  border-radius: inherit;
+}
+.cdp-bar-value {
+  text-align: right;
+  font-weight: 700;
+}
+
+/* ---------- Milestones timeline ---------- */
+.cdp-timeline {
+  position: relative;
+  /* --lane-extra = lanes beyond the 2 that fit by default (set by MilestonesTimeline). */
+  height: calc(190px + var(--lane-extra, 0) * 76px);
+  margin: 8px 6px 0;
+}
+.cdp-timeline-track {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: calc(94px + var(--lane-extra, 0) * 38px);
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 30%, var(--card)));
+}
+.cdp-timeline-node {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 110px;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.cdp-timeline-node {
+  top: calc(50px + var(--lane-extra, 0) * 38px);
+}
+.cdp-timeline-node--above .cdp-timeline-label {
+  order: -1;
+  transform: translateY(calc(var(--lane, 0) * -38px));
+}
+.cdp-timeline-node--below .cdp-timeline-label {
+  transform: translateY(calc(var(--lane, 0) * 38px));
+}
+.cdp-timeline-dot {
+  margin-top: 36px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 4px solid var(--card);
+  background: var(--info);
+  box-shadow: 0 0 0 2px var(--line);
+  transition: transform 0.15s ease;
+}
+.cdp-timeline-node--low .cdp-timeline-dot {
+  background: var(--low);
+}
+.cdp-timeline-node--medium .cdp-timeline-dot {
+  background: var(--med);
+}
+.cdp-timeline-node--high .cdp-timeline-dot {
+  background: var(--high);
+}
+.cdp-timeline-node.active .cdp-timeline-dot,
+.cdp-timeline-node:hover .cdp-timeline-dot {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.cdp-timeline-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 6px;
+  text-align: center;
+  line-height: 1.2;
+}
+.cdp-timeline-date {
+  font-size: 10.5px;
+  color: var(--sub);
+}
+.cdp-milestone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cdp-milestone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.cdp-milestone-row:hover,
+.cdp-milestone-row.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cdp-milestone-index {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--card);
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.cdp-milestone-main {
+  flex: 1;
+  min-width: 0;
+}
+.cdp-milestone-title {
+  font-weight: 800;
+  font-size: 13px;
+}
+.cdp-decision {
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  min-width: 92px;
+  text-align: right;
+}
+.cdp-decision--go {
+  color: var(--low);
+}
+.cdp-decision--conditional {
+  color: var(--warning-text);
+}
+.cdp-decision--nogo {
+  color: var(--high);
+}
+.cdp-decision--pending {
+  color: var(--sub);
+}
+.cdp-decision-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cdp-decision-dates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cdp-decision-dates > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.cdp-decision-block p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.cdp-gonogo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.cdp-gonogo p {
+  font-size: 12.5px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.cdp-gonogo-light {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--signal-housing);
+  flex-shrink: 0;
+}
+.cdp-gonogo-light span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--signal-off);
+}
+.cdp-gonogo--nogo .cdp-gonogo-light .r {
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+.cdp-gonogo--conditional .cdp-gonogo-light .y {
+  background: var(--warning);
+  box-shadow: 0 0 8px var(--warning);
+}
+.cdp-gonogo--go .cdp-gonogo-light .g {
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+}
+
+/* ---------- Strategic ranking ---------- */
+
+.cdp-strategic-score {
+  display: inline-block;
+  min-width: 40px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--card);
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  padding: 2px 9px;
+}
+
+/* ---------- Executive report ---------- */
+.cdp-report-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.cdp-report-lead {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.cdp-report-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cdp-report-evidence-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.cdp-report-country-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+/* ---------- AI Copilot ---------- */
+
+/* ---------- Responsive (desktop → tablet) ---------- */
+@media (max-width: 1280px) {
+  .cdp-grid--map,
+.cdp-grid--milestones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .cdp-grid--2,
+  .cdp-form-grid,
+  .cdp-tpp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cdp-span-2 {
+    grid-column: auto;
+  }
+  .cdp-fixed-card {
+    height: auto;
+    max-height: 340px;
+  }
+  .cdp-country-card {
+    height: auto;
+    max-height: 520px;
+  }
+  .cdp-decision-dates {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cdp-timeline-node {
+    width: 80px;
+  }
+  .cdp-timeline-label {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 720px) {
+  .cdp-verdict {
+    flex-wrap: wrap;
+  }
+  .cdp-bar-row {
+    grid-template-columns: 90px 1fr 50px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdp-gen-stages li.active .cdp-gen-dot {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.5;
+  }
+  .cdp-country-card {
+    transition: none;
+  }
+}
+
+/* =====================================================================
+   Unified CDP entry screen, generation loader and Final CDP Report
+   ===================================================================== */
+
+/* Generation loader — extends the shared .run-loading-card */
+.cdp-gen-card {
+  max-width: 420px;
+  width: 100%;
+}
+.cdp-gen-track {
+  width: 100%;
+}
+.cdp-gen-stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.cdp-gen-stages li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--sub);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.cdp-gen-stages li.active {
+  color: var(--ink);
+  font-weight: 700;
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--card));
+}
+.cdp-gen-stages li.done {
+  color: var(--low);
+}
+.cdp-gen-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  flex-shrink: 0;
+}
+.cdp-gen-stages li.active .cdp-gen-dot {
+  border-color: var(--accent);
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+.cdp-gen-stages li.done .cdp-gen-dot {
+  border-color: var(--low);
+  background: var(--low);
+  color: var(--card);
+}
+.cdp-gen-error {
+  margin: 10px 0 0;
+}
+.cdp-gen-notice {
+  margin: 12px 0 0;
+}
+.cdp-gen-notice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-weight: 400;
+}
+
+/* Option A — upload */
+.cdp-upload-section {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: linear-gradient(160deg, var(--accent-soft), var(--card) 45%);
+}
+.cdp-upload-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.cdp-upload-file-icon {
+  font-size: 26px;
+}
+.cdp-upload-file-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cdp-upload-file-main strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Option divider + Option B header */
+.cdp-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sub);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.cdp-or-divider::before,
+.cdp-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.cdp-option-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cdp-option-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--card);
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  flex-shrink: 0;
+}
+.cdp-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cdp-mini-card {
+  height: 240px;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+/* Footer actions */
+.cdp-generate-row {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cdp-generate-cta {
+  padding: 11px 22px;
+  font-size: 14px;
+}
+
+/* Final CDP Report */
+.cdp-dl {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+.cdp-dl dt {
+  color: var(--sub);
+  font-weight: 700;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.cdp-dl dd {
+  margin: 0;
+}
+.cdp-report-country-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.cdp-mini-bars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 12px;
+}
+.cdp-report-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 6px;
+  display: flex;
+  flex-direction: column;
+}
+.cdp-report-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0 9px 22px;
+}
+.cdp-report-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.cdp-report-timeline-item:first-child::before {
+  top: 50%;
+}
+.cdp-report-timeline-item:last-child::before {
+  bottom: 50%;
+}
+.cdp-report-timeline-dot {
+  position: absolute;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--card);
+  box-shadow: 0 0 0 1.5px var(--line);
+  background: var(--info);
+}
+.cdp-report-timeline-item--good .cdp-report-timeline-dot {
+  background: var(--low);
+}
+.cdp-report-timeline-item--warn .cdp-report-timeline-dot {
+  background: var(--med);
+}
+.cdp-report-timeline-item--bad .cdp-report-timeline-dot {
+  background: var(--high);
+}
+.cdp-report-timeline-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cdp-risk-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.cdp-risk-column {
+  display: flex;
+  flex-direction: column;
+  height: 380px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  min-width: 0;
+}
+.cdp-risk-column-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-weight: 800;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.cdp-risk-count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.cdp-risk-column-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cdp-risk-card {
+  min-height: 0;
+}
+.cdp-risk-card .cdp-gap-title {
+  font-size: 13px;
+}
+.cdp-reco-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.cdp-reco-list li::marker {
+  color: var(--accent);
+  font-weight: 800;
+}
+.cdp-report-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  background: linear-gradient(120deg, var(--accent-soft), var(--card) 70%);
+}
+
+@media (max-width: 1280px) {
+  .cdp-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cdp-mini-bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .cdp-grid--4,
+  .cdp-risk-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cdp-risk-column {
+    height: auto;
+    max-height: 440px;
+  }
+}
+
+/* Report title row: export buttons pinned to the far right */
+.cdp-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.cdp-extract-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.cdp-extract-btn {
+  padding: 10px 20px;
+}
+
+/* Final CDP Report — numbered sections stacked vertically */
+.cdp-report-block {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  scroll-margin-top: 8px;
+}
+.cdp-report-block-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.cdp-report-block-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--card);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.cdp-report-block-icon {
+  font-size: 18px;
+  line-height: 28px;
+}
+.cdp-report-block-titles {
+  flex: 1;
+  min-width: 0;
+}
+.cdp-report-block-titles h3 {
+  margin: 3px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent-dark);
+}
+.cdp-report-block-titles p {
+  margin: 2px 0 0;
+}
+.cdp-report-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.cdp-report-block .cdp-report-lead {
+  margin: 0;
+}
+.cdp-dl--wide {
+  grid-template-columns: 160px 1fr;
+}
+.cdp-report-country-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.cdp-export-chevron {
+  width: 12px;
+  height: 12px;
+  margin-left: 2px;
+}
+/* ---------------- UI-052: save status, resume, editable text, versions ---------------- */
+.cdp-card-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.cdp-save-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cdp-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--sub);
+  max-width: 360px;
+}
+.cdp-save-status--ok {
+  color: var(--low);
+}
+.cdp-save-status--bad {
+  color: var(--high);
+}
+.cdp-save-name {
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cdp-save-version {
+  font-size: 11px;
+}
+.cdp-save-asnew {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 4px 0 8px;
+}
+.cdp-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 40%, var(--card));
+  border-radius: var(--radius-sm);
+}
+.cdp-resume-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+}
+.cdp-resume-actions {
+  display: flex;
+  gap: 8px;
+}
+.cdp-editable-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.cdp-edited-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--med-bg);
+  color: var(--ink);
+}
+.cdp-editable--edited > :first-child {
+  border-left: 3px solid var(--med);
+  padding-left: 8px;
+}
+.cdp-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+.cdp-edit-area {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+.cdp-edit-area:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cdp-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cdp-edit-save {
+  padding: 6px 14px;
+}
+.cdp-edit-hint {
+  font-size: 11px;
+}
+.cdp-gap-summary {
+  margin: 0 0 10px;
+}
+.cdp-versions-row td {
+  background: var(--bg);
+}
+.cdp-versions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cdp-versions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cdp-version-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cdp-version-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+}
+.cdp-version-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+.cdp-version-note {
+  font-style: italic;
+  color: var(--ink);
+}
+.cdp-version-actions {
+  display: flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+.cdp-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cdp-compare-legend {
+  margin: 0 0 4px;
+}
+.cdp-compare-before {
+  color: var(--sub);
+}
+.cdp-compare-after {
+  font-weight: 600;
+}
+.cdp-compare-chip {
+  margin-right: 4px;
+}
+.cdp-compare-text {
+  margin-bottom: 10px;
+}
+.cdp-diff {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.cdp-diff-add {
+  background: var(--low-bg);
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid var(--low);
+}
+.cdp-diff-del {
+  background: var(--high-bg);
+  color: var(--ink);
+  text-decoration: line-through;
+}
+
+/* ---------------- UI-057: report contents, comments, shared view ---------------- */
+.cdp-report-toc-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(4px);
+}
+.cdp-toc-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sub);
+}
+.cdp-report-toc-bar .cdp-report-toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cdp-toc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.cdp-toc-link:hover {
+  border-color: var(--line);
+}
+.cdp-toc-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cdp-toc-link--current {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.cdp-toc-num {
+  font-weight: 800;
+  color: var(--accent);
+}
+.cdp-toc-badges {
+  font-size: 11px;
+  color: var(--sub);
+}
+.cdp-toc-select-wrap {
+  display: none;
+  flex: 1;
+}
+.cdp-toc-select {
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .cdp-report-toc-bar .cdp-report-toc {
+    display: none;
+  }
+  .cdp-toc-select-wrap {
+    display: block;
+  }
+}
+.cdp-report-block {
+  scroll-margin-top: 64px;
+}
+.cdp-report-block h3[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cdp-report-block-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.cdp-comment-btn--has {
+  font-weight: 700;
+  color: var(--accent);
+}
+.cdp-comments-note {
+  margin: -4px 0 10px;
+  font-size: 12px;
+}
+.cmt-panel {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cmt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cmt-thread {
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.cmt-thread--resolved {
+  opacity: 0.85;
+}
+.cmt-item + .cmt-item {
+  margin-top: 6px;
+}
+.cmt-item--reply {
+  margin-left: 14px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+.cmt-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.cmt-from {
+  font-size: 10.5px;
+}
+.cmt-body {
+  margin: 2px 0 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.cmt-own-actions,
+.cmt-thread-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+.cmt-resolved-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+.cmt-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cdp-review-badge {
+  margin-left: 4px;
+}
+.share-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.share-frame {
+  width: 100%;
+  min-height: 600px;
+  border: none;
+  background: var(--report-paper);
+  border-radius: var(--radius-sm);
+}
+.share-side {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+}
+.share-review-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.share-section-select {
+  width: 100%;
+}
+@media (max-width: 1000px) {
+  .share-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .share-side {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* Milestones: vertical list on tablet and phone (<= 900px, covers 768px and 375px) so labels never overlap (UI-042) */
+@media (max-width: 900px) {
+  .cdp-timeline {
+    height: auto;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cdp-timeline-track {
+    display: none;
+  }
+  .cdp-timeline-node {
+    position: static;
+    transform: none;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    text-align: left;
+  }
+  .cdp-timeline-node:hover,
+  .cdp-timeline-node.active {
+    background: var(--accent-soft);
+  }
+  .cdp-timeline-dot {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+  .cdp-timeline-node .cdp-timeline-label {
+    order: 0;
+    transform: none;
+    margin: 0;
+    flex: 1;
+    text-align: left;
+  }
+}
+
+.cdp-toc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+}
+
+/* Final report timeline on phones: the decision badge wraps under the text instead of squeezing it */
+@media (max-width: 480px) {
+  .cdp-report-timeline-item {
+    flex-wrap: wrap;
+  }
+  .cdp-decision {
+    min-width: 0;
+    text-align: left;
+  }
+}

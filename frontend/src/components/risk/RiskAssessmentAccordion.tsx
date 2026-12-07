@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useState } from "react";
+import type { RiskAssessmentRow } from "../../types";
+import { statusBand, statusLabel } from "../../utils/trialStatus";
+import RiskRegisterTable from "./RiskRegisterTable";
+import EmptyState from "../ui/EmptyState";
+import Tooltip from "../ui/Tooltip";
+
+function isAllNoRisk(r: RiskAssessmentRow): boolean {
+  return (
+    !r.riskDataUnavailable &&
+    r.riskRecords.length > 0 &&
+    r.riskRecords.every(
+      (rec) => rec.likelihood === "Low" && rec.impact === "Low",
+    )
+  );
+}
+
+function overallRiskTooltip(r: RiskAssessmentRow): string {
+  const total = r.riskRecords.length;
+  if (r.riskDataUnavailable) {
+    return (
+      "No risk data available for this site — no terminated/withdrawn trial history, no " +
+      "competing-trials signal, no overdue-results signal, and no AI estimate could be produced. " +
+      "This is NOT a confirmed low-risk assessment; treat it as unassessed."
+    );
+  }
+  if (isAllNoRisk(r)) {
+    return (
+      `Overall: No Risk — all ${total} risk categor${total === 1 ? "y" : "ies"} assessed for this site ` +
+      `came back Low likelihood and Low impact (no real signal found in any category).`
+    );
+  }
+  if (r.overallRisk === "High") {
+    return (
+      `Overall: High — ${r.highRiskCount} of ${total} risk record(s) is rated High. ` +
+      `A site is marked High overall if even one of its risk records is High, ` +
+      `regardless of how many are Medium or Low.`
+    );
+  }
+  if (r.overallRisk === "Medium") {
+    return (
+      `Overall: Medium — no High-rated records, but ${r.mediumRiskCount} of ${total} ` +
+      `risk record(s) is rated Medium. A site is Medium overall if it has no High ` +
+      `records but at least one Medium.`
+    );
+  }
+  return (
+    `Overall: Low — all ${total} risk record(s) for this site are rated Low ` +
+    `(no High or Medium records).`
+  );
+}
+
+export default function RiskAssessmentAccordion({
+  rows,
+  recommendedSiteId,
+}: {
+  rows: RiskAssessmentRow[];
+  recommendedSiteId?: string | null;
+}) {
+  const [expanded, setExpanded] = useState<string | null>(
+    recommendedSiteId ?? null,
+  );
+
+  useEffect(() => {
+    if (recommendedSiteId) setExpanded(recommendedSiteId);
+  }, [recommendedSiteId]);
+
+  const orderedRows = useMemo(() => {
+    if (!recommendedSiteId) return rows;
+    const idx = rows.findIndex((r) => r.siteId === recommendedSiteId);
+    if (idx <= 0) return rows;
+    const copy = [...rows];
+    const [item] = copy.splice(idx, 1);
+    copy.unshift(item);
+    return copy;
+  }, [rows, recommendedSiteId]);
+
+  if (orderedRows.length === 0) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flex: 1,
+          minHeight: 200,
+        }}
+      >
+        <EmptyState title="No matching sites" detail="No sites match the selected status filter." />
+      </div>
+    );
+  }
+
+  return (
+    <div className="risk-accordion">
+      {orderedRows.map((r) => {
+        const isOpen = expanded === r.siteId;
+        return (
+          <div
+            className={`risk-accordion-item ${isOpen ? "open" : ""}`}
+            key={r.siteId}
+          >
+            <button
+              type="button"
+              className="risk-accordion-header"
+              onClick={() => setExpanded(isOpen ? null : r.siteId)}
+              aria-expanded={isOpen}
+            >
+              <span className="risk-accordion-site">
+                <span className="risk-accordion-site-name">{r.siteName}</span>
+                <span className="site-id">{r.siteId}</span>
+              </span>
+              <span className="risk-accordion-region">{r.region}</span>
+              <span className="risk-accordion-status">
+                <span className={`badge ${statusBand(r.status)}`}>
+                  {statusLabel(r.status)}
+                </span>
+              </span>
+              <span className="risk-accordion-badge-col">
+                {r.riskDataUnavailable ? (
+                  <Tooltip text={overallRiskTooltip(r)}>
+                    <span className="badge no-data">Unassessed</span>
+                  </Tooltip>
+                ) : isAllNoRisk(r) ? (
+                  <Tooltip text={overallRiskTooltip(r)}>
+                    <span className="badge no-risk">No Risk</span>
+                  </Tooltip>
+                ) : (
+                  <Tooltip text={overallRiskTooltip(r)}>
+                    <span className={`badge ${r.overallRisk.toLowerCase()}`}>
+                      {r.overallRisk} Risk
+                    </span>
+                  </Tooltip>
+                )}
+              </span>
+              <Tooltip text={overallRiskTooltip(r)} className="risk-accordion-counts">
+                {r.riskDataUnavailable
+                  ? "unassessed"
+                  : `${r.highRiskCount} high · ${r.mediumRiskCount} medium`}
+              </Tooltip>
+              <span className="risk-accordion-caret">{isOpen ? "−" : "+"}</span>
+            </button>
+            <div className={`risk-accordion-body-wrap${isOpen ? " open" : ""}`}>
+              <div className="risk-accordion-body">
+                <RiskRegisterTable records={r.riskRecords} />
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

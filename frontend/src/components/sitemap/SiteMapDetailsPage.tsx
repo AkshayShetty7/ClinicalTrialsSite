@@ -1,0 +1,786 @@
+import NoSitesMessage from "./NoSitesMessage";
+import MapDataNotice from "./MapDataNotice";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useActiveSiteMap } from "../../context/SiteMapContext";
+import {
+  downloadCsv,
+  riskBand,
+  segmentsLine,
+  sitesToCsv,
+} from "../../utils/siteMapFormat";
+import WizardNextLink from "../ui/WizardNextLink";
+import StageLoader from "../ui/StageLoader";
+import TableSkeleton from "../ui/TableSkeleton";
+import { SkeletonBar } from "../ui/BlockSkeleton";
+import Select from "../ui/Select";
+import Tooltip from "../ui/Tooltip";
+import EmptyState from "../ui/EmptyState";
+import ErrorBanner from "../ui/ErrorBanner";
+ 
+export default function SiteMapDetailsPage() {
+  const {
+    indication,
+    country,
+    setCountry,
+    selectedCountries,
+    data,
+    loading,
+    error,
+    allSites,
+    sortedSites,
+    selectedSiteId,
+    setSelectedSiteId,
+    search,
+    sortArrow,
+    toggleSort,
+    combineIds,
+    toggleCombine,
+    combineResult,
+    combineLoading,
+    combineError,
+    computeCombined,
+    clearCombine,
+    eligFilters,
+    eligFiltersLoading,
+    eligFiltersError,
+    retryEligFilters,
+    selectedFilterIds,
+    toggleEligFilter,
+    clearEligFilters,
+    allFiltersSelected,
+    toggleSelectAllFilters,
+    activeEligFilters,
+    filterPanelOpen,
+    setFilterPanelOpen,
+    excludeEnrolled,
+    setExcludeEnrolled,
+    baseAvailable,
+    adjustedNetAvailable,
+    expectedRecruitment,
+    runSearch,
+  } = useActiveSiteMap();
+  // UI-037: remember which error was dismissed, so a new failure shows again.
+  const [dismissedError, setDismissedError] = useState<string | null>(null);
+  const [dismissedCombineError, setDismissedCombineError] = useState<string | null>(null);
+  const [dismissedFilterError, setDismissedFilterError] = useState<string | null>(null);
+ 
+  const filterHeaderRef = useRef<HTMLTableCellElement>(null);
+  // O-16: the filter popup follows its header by moving the element directly
+  // (no React state), at most once per frame and only when it actually moved,
+  // so scrolling never re-renders this page.
+  const filterPanelRef = useRef<HTMLDivElement | null>(null);
+  const filterPanelPos = useRef<{ top: number; left: number } | null>(null);
+ 
+  const placeFilterPanel = useCallback(() => {
+    const header = filterHeaderRef.current;
+    const panel = filterPanelRef.current;
+    if (!header || !panel) return;
+    const rect = header.getBoundingClientRect();
+    const top = rect.bottom + 4;
+    const left = rect.left;
+    const last = filterPanelPos.current;
+    if (last && last.top === top && last.left === left) return;
+    filterPanelPos.current = { top, left };
+    panel.style.top = `${top}px`;
+    panel.style.left = `${left}px`;
+  }, []);
+ 
+  // Positions the popup as soon as it's added to the page (before it's painted).
+  const setFilterPanelEl = useCallback(
+    (node: HTMLDivElement | null) => {
+      filterPanelRef.current = node;
+      filterPanelPos.current = null;
+      if (node) placeFilterPanel();
+    },
+    [placeFilterPanel],
+  );
+ 
+  useEffect(() => {
+    if (!filterPanelOpen) return;
+    let frame = 0;
+    const schedule = (e?: Event) => {
+      // Scrolling the popup's own list can't move the header.
+      const panel = filterPanelRef.current;
+      if (e && panel && e.target instanceof Node && panel.contains(e.target)) return;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        placeFilterPanel();
+      });
+    };
+    window.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [filterPanelOpen, placeFilterPanel]);
+ 
+  function handleExportCsv() {
+    if (sortedSites.length === 0) return;
+    const filenameParts = [
+      "site-map",
+      indication || "indication",
+      country || "global",
+    ];
+    const filename = `${filenameParts
+      .join("-")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")}.csv`;
+    downloadCsv(sitesToCsv(sortedSites), filename);
+  }
+ 
+  return (
+    <div className="card">
+      <div className="map-controls map-controls--flush">
+        <label className="map-field">
+          {selectedCountries.length > 0 ? (
+            <Select
+              value={country}
+              onChange={setCountry}
+              disabled={loading}
+              options={selectedCountries.map((c) => ({ value: c, label: c }))}
+            />
+          ) : (
+            <>
+              <Select
+                value=""
+                onChange={() => {}}
+                disabled
+                options={[{ value: "", label: "All countries" }]}
+              />
+              <span className="map-field-note">
+                No region selected yet — pick one in Step 1 (or apply an AI
+                prediction) to narrow this.
+              </span>
+            </>
+          )}
+        </label>
+ 
+        {data && allSites.length > 0 && (
+          <button
+            type="button"
+            className="map-csv-btn"
+            onClick={handleExportCsv}
+            disabled={sortedSites.length === 0}
+          >
+            Export CSV
+          </button>
+        )}
+      </div>
+ 
+      <div className="card-scroll-body" style={{ position: "relative" }}>
+        {error && error !== dismissedError && (
+          <ErrorBanner
+            message={error}
+            onRetry={() => {
+              setDismissedError(null);
+              void runSearch({ force: true });
+            }}
+            onDismiss={() => setDismissedError(error)}
+          />
+        )}
+        {data && !loading && <MapDataNotice warnings={data.warnings} sites={allSites} />}
+        {/* Refreshing: keep the table visible under the loader. */}
+        {loading && data && (
+          <div className="table-loading-overlay">
+            <StageLoader label="Loading site map details…" />
+          </div>
+        )}
+        {/* First load: the "exclude enrolled" line and the 8-column site table. */}
+        {loading && !data && (
+          <div>
+            <SkeletonBar width="46%" height={12} style={{ margin: "12px 0 4px" }} />
+            <TableSkeleton columns={8} rows={8} label="Loading site map details…" />
+          </div>
+        )}
+ 
+        {!data && !loading && (!error || error === dismissedError) && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flex: 1,
+              minHeight: 200,
+            }}
+          >
+            <EmptyState
+              title="No search yet"
+              detail="Run a search from the Site Map (Global) page to populate this table."
+            />
+          </div>
+        )}
+ 
+        {data && allSites.length > 0 && (
+          <>
+            <Tooltip
+              as="label"
+              text="Uncheck to compare against the total eligible population, including patients already enrolled in another trial for this indication"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 13,
+                margin: "8px 0",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={excludeEnrolled}
+                onChange={(e) => setExcludeEnrolled(e.target.checked)}
+              />
+              Exclude patients already enrolled in another trial
+              {(() => {
+                const totalAvailable = sortedSites.reduce(
+                  (sum, s) => sum + adjustedNetAvailable(s),
+                  0,
+                );
+                const totalEnrolled = sortedSites.reduce(
+                  (sum, s) => sum + s.alreadyEnrolledPatients,
+                  0,
+                );
+                return (
+                  <>
+                    <span
+                      style={{
+                        color: "var(--text-secondary)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {excludeEnrolled
+                        ? `Available patients: ${totalAvailable.toLocaleString()}`
+                        : `Available + enrolled: ${totalAvailable.toLocaleString()}`}
+                    </span>
+                    <span style={{ color: "var(--text-secondary)" }}>
+                      (already enrolled elsewhere:{" "}
+                      {totalEnrolled.toLocaleString()})
+                    </span>
+                  </>
+                );
+              })()}
+            </Tooltip>
+ 
+            <div className="table-scroll">
+              <table
+                className="site-map-table"
+                style={{ tableLayout: "fixed", width: "100%" }}
+              >
+                <colgroup>
+                  <col style={{ width: "4%" }} />
+                  <col style={{ width: "19%" }} />
+                  <col style={{ width: "12%" }} />
+                  <col style={{ width: "10%" }} />
+                  <col style={{ width: "11%" }} />
+                  <col style={{ width: "15%" }} />
+                  <col style={{ width: "15%" }} />
+                  <col style={{ width: "14%" }} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <Tooltip
+                      as="th"
+                      text="Check to compare combined catchment across sites"
+                      style={{ padding: "8px 4px" }}
+                    ></Tooltip>
+                    <th className="sortable" onClick={() => toggleSort("site")}>
+                      Site{sortArrow("site")}
+                    </th>
+                    <th
+                      className="sortable"
+                      onClick={() => toggleSort("location")}
+                    >
+                      Location{sortArrow("location")}
+                    </th>
+                    <th
+                      className="sortable"
+                      onClick={() => toggleSort("gross")}
+                    >
+                      Gross Eligible{sortArrow("gross")}
+                    </th>
+                    <Tooltip as="th" elementRef={filterHeaderRef}>
+                      {excludeEnrolled ? "Available" : "Available + Enrolled"}{" "}
+                      <Tooltip
+                        as="button"
+                        type="button"
+                        className="net-available-filter-btn"
+                        text="Filter by inclusion/exclusion criteria"
+                        onClick={(e: any) => {
+                          e.stopPropagation();
+                          setFilterPanelOpen((v) => !v);
+                        }}
+                        style={{
+                          border: "none",
+                          background:
+                            activeEligFilters.length > 0
+                              ? "var(--success)"
+                              : "var(--border)",
+                          color:
+                            activeEligFilters.length > 0
+                              ? "var(--card)"
+                              : "var(--text-primary)",
+                          borderRadius: 4,
+                          padding: "1px 6px",
+                          fontSize: 11,
+                          cursor: "pointer",
+                        }}
+                      >
+                        ▾
+                        {activeEligFilters.length > 0
+                          ? ` ${activeEligFilters.length}`
+                          : ""}
+                      </Tooltip>
+                      {filterPanelOpen &&
+                        createPortal(
+                          <div
+                            ref={setFilterPanelEl}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                              // top/left are set by placeFilterPanel (O-16).
+                              position: "fixed",
+                              zIndex: 3000,
+ 
+                              width: 380,
+                              maxHeight: 380,
+                              overflowY: "auto",
+                              overflowX: "hidden",
+                              background: "var(--card)",
+                              border: "1px solid var(--border)",
+                              borderRadius: 6,
+                              boxShadow: "0 6px 20px rgba(0,0,0,0.15)",
+                              padding: 8,
+                              textAlign: "left",
+                              fontWeight: 400,
+                              textTransform: "none",
+                            }}
+                          >
+                            {eligFiltersLoading && (
+                              <div style={{ fontSize: 12, padding: 4 }}>
+                                Loading…
+                              </div>
+                            )}
+                            {eligFiltersError && eligFiltersError !== dismissedFilterError && (
+                              <ErrorBanner
+                                message={eligFiltersError}
+                                onRetry={() => {
+                                  setDismissedFilterError(null);
+                                  retryEligFilters();
+                                }}
+                                onDismiss={() => setDismissedFilterError(eligFiltersError)}
+                              />
+                            )}
+                            {eligFilters?.warning && (
+                              <div
+                                style={{
+                                  fontSize: 11.5,
+                                  padding: 4,
+                                  color:
+                                    "color-mix(in srgb, var(--warning) 70%, black)",
+                                }}
+                              >
+                                {eligFilters.warning}
+                              </div>
+                            )}
+ 
+                            {eligFilters && eligFilters.filters.length > 0 && (
+                              <>
+                                <label
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    fontSize: 12.5,
+                                    position: "sticky",
+                                    top: -8,
+                                    zIndex: 2,
+                                    background: "var(--card)",
+                                    margin: "-8px -8px 4px",
+                                    padding: "8px 8px 4px",
+                                    borderBottom: "1px solid var(--border)",
+                                  }}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={allFiltersSelected}
+                                    onChange={toggleSelectAllFilters}
+                                  />
+                                  <strong>(Select All)</strong>
+                                </label>
+ 
+                                {eligFilters.filters.map((f) => (
+                                  <Tooltip
+                                    as="label"
+                                    key={f.id}
+                                    text={`${f.detail}\n\n(${f.type} — ~${f.estimatedExcludedPercent}% of the general population excluded, AI-estimated)`}
+                                    style={{
+                                      display: "flex",
+                                      alignItems: "flex-start",
+                                      gap: 8,
+                                      fontSize: 12.5,
+                                      padding: "4px 4px",
+                                    }}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedFilterIds.has(f.id)}
+                                      onChange={() => toggleEligFilter(f.id)}
+                                      style={{ marginTop: 2 }}
+                                    />
+                                    <span
+                                      style={{
+                                        flex: 1,
+                                        whiteSpace: "normal",
+                                        wordBreak: "break-word",
+                                        lineHeight: 1.35,
+                                      }}
+                                    >
+                                      {f.label}
+                                    </span>
+                                    <span
+                                      style={{
+                                        color: "var(--text-secondary)",
+                                        fontSize: 11,
+                                        flexShrink: 0,
+                                        paddingTop: 1,
+                                      }}
+                                    >
+                                      ~{f.estimatedExcludedPercent}%
+                                    </span>
+                                  </Tooltip>
+                                ))}
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    position: "sticky",
+                                    bottom: -8,
+                                    zIndex: 2,
+                                    background: "var(--card)",
+                                    margin: "8px -8px -8px",
+                                    padding: "6px 8px 8px",
+                                    borderTop: "1px solid var(--border)",
+                                  }}
+                                >
+                                  <button
+                                    type="button"
+                                    className="map-csv-btn"
+                                    onClick={clearEligFilters}
+                                    disabled={activeEligFilters.length === 0}
+                                  >
+                                    Clear
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="predict-btn"
+                                    onClick={() => setFilterPanelOpen(false)}
+                                  >
+                                    Done
+                                  </button>
+                                </div>
+                              </>
+                            )}
+ 
+                            {eligFilters &&
+                              eligFilters.filters.length === 0 &&
+                              !eligFiltersLoading && (
+                                <div
+                                  style={{
+                                    fontSize: 12,
+                                    padding: 4,
+                                    color: "var(--text-secondary)",
+                                  }}
+                                >
+                                  No filterable criteria available for this
+                                  indication.
+                                </div>
+                              )}
+                          </div>,
+                          document.body,
+                        )}
+                    </Tooltip>
+                    <th style={{ whiteSpace: "normal", lineHeight: 1.3 }}>
+                      Expected Recruitment
+                    </th>
+                    <th style={{ whiteSpace: "normal", lineHeight: 1.3 }}>
+                      Segments (illustrative)
+                    </th>
+                    <th
+                      className="sortable"
+                      onClick={() => toggleSort("risk")}
+                      style={{ whiteSpace: "normal", lineHeight: 1.3 }}
+                    >
+                      Risk{sortArrow("risk")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedSites.map((s) => {
+                    const location = [s.city, s.state, s.country]
+                      .filter(Boolean)
+                      .join(", ");
+                    return (
+                      <tr
+                        key={s.siteId}
+                        className={
+                          selectedSiteId === s.siteId ? "pinned-row" : ""
+                        }
+                        onClick={() => setSelectedSiteId(s.siteId)}
+                      >
+                        <td
+                          onClick={(e) => e.stopPropagation()}
+                          style={{ padding: "8px 4px", textAlign: "center" }}
+                        >
+                          <Tooltip
+                            as="span"
+                            text="Include in combined-catchment comparison"
+                            style={{ display: "inline-flex" }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={combineIds.has(s.siteId)}
+                              onChange={() => toggleCombine(s.siteId)}
+                            />
+                          </Tooltip>
+                        </td>
+                        <td
+                          style={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {s.siteName}
+                        </td>
+                        <td
+                          style={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {location}
+                        </td>
+                        <Tooltip
+                          as="td"
+                          text={
+                            s.populationInRadius === 0
+                              ? "No population data available for this site's catchment area — not a real zero"
+                              : s.populationSource === "worldpop-live"
+                                ? (s.populationCitation ??
+                                  "Catchment population is real, live data from WorldPop.")
+                                : undefined
+                          }
+                        >
+                          {s.populationInRadius === 0 ? (
+                            "No data found"
+                          ) : (
+                            <>
+                              {s.populationSource === "worldpop-live" && (
+                                <span
+                                  className="live-data-dot"
+                                  title="Catchment population is real, live data from WorldPop (not synthetic)"
+                                  style={{ marginRight: 5 }}
+                                />
+                              )}
+                              {s.grossEligiblePatients.toLocaleString()}
+                            </>
+                          )}
+                        </Tooltip>
+                        <td>
+                          {s.populationInRadius === 0 ? (
+                            "No data found"
+                          ) : (
+                            <>
+                              {adjustedNetAvailable(s).toLocaleString()}
+                              {activeEligFilters.length > 0 && (
+                                <span
+                                  style={{
+                                    display: "block",
+                                    fontSize: 11,
+                                    color: "var(--text-secondary)",
+                                    textDecoration: "line-through",
+                                  }}
+                                >
+                                  {baseAvailable(s).toLocaleString()}
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </td>
+                        <Tooltip
+                          as="td"
+                          text={
+                            s.populationInRadius === 0
+                              ? "No population data available for this site's catchment area — not a real zero"
+                              : `${(Math.round(s.assumedConsentRate * 1000) / 10).toFixed(1)}% assumed consent/conversion rate (synthetic, varies per site) applied to the Available figure above`
+                          }
+                        >
+                          {s.populationInRadius === 0 ? (
+                            "No data found"
+                          ) : (
+                            <>
+                              {expectedRecruitment(s).toLocaleString()}
+                              <span
+                                style={{
+                                  display: "block",
+                                  fontSize: 11,
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
+                                {(
+                                  Math.round(s.assumedConsentRate * 1000) / 10
+                                ).toFixed(1)}
+                                % consent rate
+                              </span>
+                            </>
+                          )}
+                        </Tooltip>
+                        <Tooltip
+                          as="td"
+                          text={
+                            s.patientSegments
+                              ? segmentsLine(s)
+                              : s.populationInRadius === 0
+                                ? "No population data available for this site's catchment area — not a real zero"
+                                : "n/a"
+                          }
+                          style={{
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {s.patientSegments
+                            ? `${(s.patientSegments.newlyDiagnosed + s.patientSegments.nonResponder).toLocaleString()} recruitable`
+                            : s.populationInRadius === 0
+                              ? "No data found"
+                              : "n/a"}
+                        </Tooltip>
+                        <td>
+                          <Tooltip
+                            as="span"
+                            className={`badge ${riskBand(s.riskScore)}`}
+                            text={`${s.riskLevel} risk (AI-labeled) — ${s.riskRationale}`}
+                          >
+                            {s.riskScore !== null
+                              ? `${s.riskScore}/100`
+                              : "N/A"}
+                          </Tooltip>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {sortedSites.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="predict-placeholder">
+                        No sites match "{search}".
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+ 
+            {combineIds.size > 0 && (
+              <div className="card" style={{ marginTop: 12, padding: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <strong>{combineIds.size} site(s) selected</strong>
+                  <button
+                    type="button"
+                    className="predict-btn"
+                    onClick={computeCombined}
+                    disabled={combineIds.size < 2 || combineLoading}
+                  >
+                    {combineLoading ? (
+                      <>
+                        <span className="spinner" /> Computing…
+                      </>
+                    ) : (
+                      "Calculate combined catchment"
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={clearCombine}
+                    style={{ marginTop: 0 }}
+                  >
+                    Clear
+                  </button>
+                </div>
+                {combineIds.size < 2 && (
+                  <p className="section-hint">
+                    Select at least one more site to compare.
+                  </p>
+                )}
+                {combineError && combineError !== dismissedCombineError && (
+                  <ErrorBanner
+                    message={combineError}
+                    onRetry={
+                      combineIds.size >= 2 && !combineLoading
+                        ? () => {
+                            setDismissedCombineError(null);
+                            void computeCombined();
+                          }
+                        : undefined
+                    }
+                    onDismiss={() => setDismissedCombineError(combineError)}
+                  />
+                )}
+                {combineResult && (
+                  <div className="final-grid" style={{ marginTop: 10 }}>
+                    <div className="item">
+                      <div className="k">Sum of each site's own number</div>
+                      <div className="v">
+                        {combineResult.sumOfIndividualNetAvailablePatients.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="item">
+                      <div className="k">Actual combined (de-duplicated)</div>
+                      <div className="v">
+                        {combineResult.combinedNetAvailablePatients.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="item">
+                      <div className="k">
+                        Overlap (double-counted if summed)
+                      </div>
+                      <div className="v">
+                        {combineResult.overlapPatients.toLocaleString()}
+                        {combineResult.overlapPatients > 0 && (
+                          <span
+                            className="badge medium"
+                            style={{ marginLeft: 6 }}
+                          >
+                            overlap found
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+ 
+        {data && !loading && allSites.length === 0 && !error && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flex: 1,
+              minHeight: 200,
+            }}
+          >
+            <NoSitesMessage country={country} />
+          </div>
+        )}
+      </div>
+      <WizardNextLink />
+    </div>
+  );
+}

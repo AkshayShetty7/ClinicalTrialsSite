@@ -1,0 +1,5 @@
+{
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": ["src/types/vendor.d.ts"],
+  "ignoreExportsUsedInFile": true
+}

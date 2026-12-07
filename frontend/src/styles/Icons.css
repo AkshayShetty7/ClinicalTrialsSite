@@ -1,0 +1,28 @@
+/* SVG icon set: one stroke width and size across AppIcon, plus 32px icon tiles.
+   Paste at the end of styles/App.css, or import once in your entry CSS. */
+
+/* One stroke weight across the shared icon set. */
+.app-icon {
+  stroke-width: 2;
+}
+
+/* 32px rounded icon tiles: primary icon colour on the primary-light tint. */
+.landing-hero-card .landing-hero-icon,
+.cdp-report-block-head .cdp-report-block-icon,
+.cdp-params-banner .cdp-params-banner-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.top-pick-badge .app-icon {
+  width: 13px;
+  height: 13px;
+}

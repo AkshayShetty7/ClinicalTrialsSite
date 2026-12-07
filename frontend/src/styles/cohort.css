@@ -1,0 +1,280 @@
+/* Cohort Builder (components/cohort/CohortBuilderPage.tsx). Uses the app's theme variables only. */
+
+.cohort-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cohort-head p {
+  margin: 4px 0 0;
+  max-width: 620px;
+}
+
+.cohort-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cohort-kpi {
+  display: flex;
+  flex-direction: column;
+  min-width: 130px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.cohort-kpi-label {
+  font-size: 11.5px;
+  color: var(--sub);
+}
+.cohort-kpi-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cohort-kpi--low { border-color: var(--low); background: var(--low-bg); }
+.cohort-kpi--medium { border-color: var(--med); background: var(--med-bg); }
+.cohort-kpi--high { border-color: var(--high); background: var(--high-bg); }
+
+.cohort-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1080px) {
+  .cohort-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.cohort-section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  min-width: 0;
+}
+.cohort-section h3 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+}
+.cohort-section h3 + * { margin-top: 0; }
+.cohort-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cohort-section-head h3 { margin: 0; }
+.cohort-inline-actions { display: flex; gap: 12px; }
+
+.cohort-source {
+  font-size: 12.5px;
+  color: var(--sub);
+  margin: 0 0 10px;
+}
+.cohort-warning {
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--med-bg);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin: 0 0 10px;
+}
+.cohort-small { font-size: 12px; }
+
+/* Rules */
+.cohort-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.cohort-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  opacity: 0.6;
+}
+.cohort-rule.is-on { opacity: 1; }
+.cohort-rule-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.cohort-rule-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.cohort-type {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+.cohort-type--inclusion { color: var(--low); background: var(--low-bg); }
+.cohort-type--exclusion { color: var(--high); background: var(--high-bg); }
+.cohort-tag {
+  margin-left: 6px;
+  font-size: 10.5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+  padding: 1px 6px;
+}
+.cohort-rule-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--sub);
+  flex-shrink: 0;
+}
+.cohort-rule-pct input {
+  width: 52px;
+  padding: 3px 4px;
+  text-align: right;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+}
+.cohort-reset { font-size: 12px; flex-shrink: 0; }
+
+.cohort-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.cohort-add input,
+.cohort-add select {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.cohort-add input[type="text"] { flex: 1 1 180px; min-width: 0; }
+.cohort-add-pct { width: 64px; }
+
+/* Funnel */
+.cohort-funnel {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cohort-funnel-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.cohort-funnel-text > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cohort-funnel-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cohort-funnel-count small { font-weight: 400; color: var(--sub); }
+.cohort-funnel li.is-final .cohort-funnel-text { font-weight: 700; }
+
+.cohort-bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  overflow: hidden;
+  margin-top: 3px;
+}
+.cohort-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.cohort-funnel li.is-final .cohort-bar > span { background: var(--low); }
+
+/* Feasibility */
+.cohort-feasibility {
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  border-left: 4px solid var(--line);
+}
+.cohort-feasibility--low { background: var(--low-bg); border-left-color: var(--low); }
+.cohort-feasibility--medium { background: var(--med-bg); border-left-color: var(--med); }
+.cohort-feasibility--high { background: var(--high-bg); border-left-color: var(--high); }
+.cohort-feasibility-math {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* What-if */
+.cohort-whatif {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.cohort-whatif li { margin-bottom: 4px; }
+.cohort-relax { display: flex; flex-direction: column; gap: 10px; }
+.cohort-relax-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.cohort-relax-top { display: flex; gap: 8px; align-items: center; }
+.cohort-gain { font-weight: 700; color: var(--low); }
+
+/* Country table */
+.cohort-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cohort-table th,
+.cohort-table td {
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.cohort-table th { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+.cohort-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cohort-table-bar { width: 30%; vertical-align: middle; }
+
+.cohort-method {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.cohort-method summary { cursor: pointer; font-weight: 600; }
+.cohort-method ul { padding-left: 18px; }
